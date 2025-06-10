@@ -109,3 +109,109 @@
 | question\_id | UUID (FK) | 찜한 질문 |
 | created\_at  | TIMESTAMP | 날짜    |
 
+---
+
+## 🎯 목표
+
+> **"하루 한 문제, 커리어를 바꾸다 – AI 기반 기술 면접 훈련 플랫폼"**
+
+---
+
+## 🗄️ 데이터 모델 / ERD DDL 정의 (PostgreSQL)
+
+```sql
+CREATE TABLE users (
+    id UUID PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    nickname VARCHAR(100) NOT NULL,
+    profile_image_url TEXT,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE questions (
+    id UUID PRIMARY KEY,
+    content TEXT NOT NULL,
+    tags TEXT[],
+    difficulty VARCHAR(10),
+    source VARCHAR(50),
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE answers (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    question_id UUID REFERENCES questions(id),
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE ai_feedback (
+    id UUID PRIMARY KEY,
+    answer_id UUID REFERENCES answers(id),
+    logical_score INT,
+    structure_score INT,
+    detail_score INT,
+    comment TEXT
+);
+
+CREATE TABLE follow_up_questions (
+    id UUID PRIMARY KEY,
+    answer_id UUID REFERENCES answers(id),
+    step INT CHECK (step >= 1 AND step <= 3),
+    question_text TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE comments (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    answer_id UUID REFERENCES answers(id),
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE likes (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    answer_id UUID REFERENCES answers(id),
+    created_at TIMESTAMP DEFAULT now(),
+    UNIQUE (user_id, answer_id)
+);
+
+CREATE TABLE remixes (
+    id UUID PRIMARY KEY,
+    original_answer_id UUID REFERENCES answers(id),
+    user_id UUID REFERENCES users(id),
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE shortform_contents (
+    id UUID PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    url TEXT NOT NULL,
+    tags TEXT[],
+    created_by VARCHAR(50),
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE bookmarks (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    question_id UUID REFERENCES questions(id),
+    created_at TIMESTAMP DEFAULT now(),
+    UNIQUE (user_id, question_id)
+);
+```
+
+---
+
+이 DDL은 PostgreSQL 기준으로 설계되었으며, 관계형 구조 및 확장성을 고려해 작성되었습니다.
+다음 단계로는:
+
+* API 명세서 정의
+* 시드 데이터 구성
+* 성능 고려 인덱스 설계
+  등이 이어질 수 있습니다.
+
+필요하시면 바로 도와드릴게요!
