@@ -203,15 +203,3 @@ CREATE TABLE bookmarks (
     UNIQUE (user_id, question_id)
 );
 ```
-
----
-
-이 DDL은 PostgreSQL 기준으로 설계되었으며, 관계형 구조 및 확장성을 고려해 작성되었습니다.
-다음 단계로는:
-
-* API 명세서 정의
-* 시드 데이터 구성
-* 성능 고려 인덱스 설계
-  등이 이어질 수 있습니다.
-
-필요하시면 바로 도와드릴게요!
